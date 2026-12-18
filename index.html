@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f6f1eb">
+    <title>My Edit — Fashion wishlist</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --page: #f6f1eb;
+        --surface: #fffdf9;
+        --ink: #292521;
+        --muted: #827a71;
+        --accent: #bd745f;
+        --line: #e8dfd5;
+        --radius: 18px;
+        --font: "Trebuchet MS", sans-serif;
+        --background-image: none;
+      }
+
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: var(--page);
+        background-image: var(--background-image);
+        background-size: cover;
+        background-attachment: fixed;
+        color: var(--ink);
+        font-family: var(--font);
+        transition: background-color .2s, color .2s;
+      }
+      button, input, select, textarea { font: inherit; }
+      button { color: inherit; }
+      .shell { max-width: 1440px; margin: auto; padding: 28px clamp(18px, 4vw, 58px) 56px; }
+      .topbar { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-bottom: 48px; }
+      .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+      .brand-mark { display: grid; width: 42px; height: 42px; place-items: center; border-radius: 50%; background: var(--accent); color: white; font-size: 20px; }
+      .brand-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 17px; font-weight: 700; letter-spacing: .03em; }
+      .top-actions { display: flex; gap: 10px; }
+      .button {
+        border: 1px solid var(--line); border-radius: 999px; padding: 11px 17px;
+        background: var(--surface); cursor: pointer; transition: transform .15s, background .15s;
+      }
+      .button:hover { transform: translateY(-1px); }
+      .button.primary { border-color: var(--accent); background: var(--accent); color: white; }
+      .button.icon { display: inline-flex; align-items: center; gap: 8px; }
+      .intro { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 24px; margin-bottom: 30px; }
+      .eyebrow { margin: 0 0 12px; color: var(--accent); font-size: 11px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; }
+      h1 { margin: 0; max-width: 800px; font-family: Georgia, serif; font-size: clamp(42px, 7vw, 82px); font-weight: 400; letter-spacing: -.055em; line-height: .98; }
+      .tagline { margin: 16px 0 0; color: var(--muted); font-size: 16px; }
+      .month-control { display: flex; flex-direction: column; gap: 8px; min-width: 170px; }
+      .month-control label, .field label { color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+      .month-control input, .field input, .field select, .field textarea {
+        width: 100%; border: 1px solid var(--line); border-radius: 12px; padding: 12px 13px;
+        background: var(--surface); color: var(--ink); outline: none;
+      }
+      input:focus, select:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent); }
+      .summary { display: flex; align-items: center; gap: 22px; margin: 26px 0 30px; padding: 15px 19px; border: 1px solid var(--line); border-radius: var(--radius); background: color-mix(in srgb, var(--surface) 82%, transparent); }
+      .summary-item { display: flex; align-items: baseline; gap: 8px; }
+      .summary-number { font-family: Georgia, serif; font-size: 24px; }
+      .summary-label { color: var(--muted); font-size: 12px; }
+      .summary-divider { width: 1px; height: 26px; background: var(--line); }
+      .section-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
+      .section-head h2 { margin: 0; font-family: Georgia, serif; font-size: 27px; font-weight: 400; }
+      .filter { border: 0; background: transparent; color: var(--muted); cursor: pointer; font-size: 13px; }
+      .wishlist { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+      .wishlist.compact { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+      .card { position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+      .card-image { display: grid; aspect-ratio: 1.18 / 1; place-items: center; overflow: hidden; background: color-mix(in srgb, var(--accent) 11%, var(--surface)); }
+      .card-image img { width: 100%; height: 100%; object-fit: cover; }
+      .image-placeholder { font-size: 48px; opacity: .7; }
+      .card-body { padding: 17px; }
+      .card-topline { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+      .category { color: var(--accent); font-size: 10px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+      .priority { color: #d29d45; font-size: 13px; letter-spacing: 1px; white-space: nowrap; }
+      .card h3 { margin: 10px 0 6px; font-family: Georgia, serif; font-size: 23px; font-weight: 400; line-height: 1.1; }
+      .card-notes { min-height: 20px; margin: 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
+      .card-bottom { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 17px; }
+      .price { font-size: 14px; font-weight: 700; }
+      .card-link { color: var(--accent); font-size: 12px; text-decoration: none; }
+      .card-link:hover { text-decoration: underline; }
+      .remove-item { padding: 5px 8px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); cursor: pointer; font-size: 12px; }
+      .remove-item:hover { background: color-mix(in srgb, var(--accent) 10%, transparent); color: var(--ink); }
+      .empty { grid-column: 1 / -1; padding: 64px 20px; border: 1px dashed var(--line); border-radius: var(--radius); text-align: center; }
+      .empty-icon { margin-bottom: 12px; font-size: 36px; }
+      .empty h3 { margin: 0 0 8px; font-family: Georgia, serif; font-size: 25px; font-weight: 400; }
+      .empty p { margin: 0 0 18px; color: var(--muted); font-size: 14px; }
+      footer { margin-top: 58px; color: var(--muted); font-size: 12px; text-align: center; }
+      dialog { width: min(520px, calc(100% - 28px)); max-height: 90vh; padding: 0; border: 1px solid var(--line); border-radius: 22px; background: var(--surface); color: var(--ink); box-shadow: 0 22px 80px #0003; }
+      dialog::backdrop { background: #211d1a80; backdrop-filter: blur(3px); }
+      .dialog-head { display: flex; align-items: center; justify-content: space-between; padding: 22px 24px 12px; }
+      .dialog-head h2 { margin: 0; font-family: Georgia, serif; font-size: 27px; font-weight: 400; }
+      .close-button { border: 0; background: transparent; cursor: pointer; font-size: 23px; }
+      .dialog-content { max-height: calc(90vh - 130px); overflow: auto; padding: 8px 24px 24px; }
+      .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+      .field { display: flex; flex-direction: column; gap: 7px; }
+      .field.full { grid-column: 1 / -1; }
+      .field textarea { min-height: 78px; resize: vertical; }
+      .form-actions { display: flex; justify-content: flex-end; gap: 9px; margin-top: 20px; }
+      .settings-group { padding: 16px 0; border-top: 1px solid var(--line); }
+      .settings-group:first-child { border-top: 0; }
+      .settings-title { margin: 0 0 14px; font-size: 12px; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; }
+      .settings-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+      .color-field input { height: 44px; padding: 4px; cursor: pointer; }
+      .toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; color: var(--muted); font-size: 13px; }
+      .toggle-row input { width: 18px; height: 18px; accent-color: var(--accent); }
+      .settings-note { margin: 12px 0 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
+      .toast { position: fixed; right: 20px; bottom: 20px; z-index: 4; padding: 12px 17px; transform: translateY(20px); border-radius: 12px; background: var(--ink); color: var(--surface); opacity: 0; pointer-events: none; transition: .2s; }
+      .toast.visible { transform: translateY(0); opacity: 1; }
+      @media (max-width: 900px) { .wishlist { grid-template-columns: repeat(2, minmax(0, 1fr)); } .wishlist.compact { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+      @media (max-width: 620px) {
+        .shell { padding-top: 18px; }
+        .topbar { margin-bottom: 38px; }
+        .top-actions .button { padding: 10px 12px; }
+        .intro { grid-template-columns: 1fr; }
+        .month-control { max-width: 220px; }
+        .summary { gap: 12px; }
+        .summary-label { font-size: 11px; }
+        .wishlist, .wishlist.compact { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+        .card-body { padding: 12px; }
+        .card h3 { font-size: 19px; }
+        .card-notes { font-size: 12px; }
+        .card-bottom { align-items: flex-start; flex-direction: column; }
+        .form-grid, .settings-row { grid-template-columns: 1fr; }
+        .field.full { grid-column: auto; }
+      }
+      @media (max-width: 390px) { .wishlist, .wishlist.compact { grid-template-columns: 1fr; } .card-image { aspect-ratio: 1.5 / 1; } .summary { justify-content: space-between; padding: 12px; } .summary-divider { display: none; } }
+    </style>
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">✦</div>
+          <div class="brand-name" id="brandName">MY EDIT</div>
+        </div>
+        <div class="top-actions">
+          <button class="button icon" id="customizeButton" type="button" aria-haspopup="dialog">☷ <span>Customize</span></button>
+          <button class="button primary icon" id="addButton" type="button">＋ <span>Add an item</span></button>
+        </div>
+      </header>
+
+      <section class="intro" aria-labelledby="pageTitle">
+        <div>
+          <p class="eyebrow">The monthly wishlist</p>
+          <h1 id="pageTitle">My Edit</h1>
+          <p class="tagline" id="tagline">A little space for the things I love.</p>
+        </div>
+        <div class="month-control">
+          <label for="monthPicker">Editing month</label>
+          <input id="monthPicker" type="month">
+        </div>
+      </section>
+
+      <section class="summary" aria-label="Wishlist summary">
+        <div class="summary-item"><span class="summary-number" id="itemCount">0</span><span class="summary-label">dreamed-about things</span></div>
+        <span class="summary-divider" aria-hidden="true"></span>
+        <div class="summary-item"><span class="summary-number" id="totalPrice">$0</span><span class="summary-label">total wishlist value</span></div>
+        <span class="summary-divider" aria-hidden="true"></span>
+        <div class="summary-item"><span class="summary-number" id="monthLabel">This month</span></div>
+      </section>
+
+      <section aria-labelledby="wishlistTitle">
+        <div class="section-head">
+          <h2 id="wishlistTitle">Things I'm loving</h2>
+          <button class="filter" id="sortButton" type="button" aria-label="Change item order">Recently added ↓</button>
+        </div>
+        <div class="wishlist" id="wishlist"></div>
+      </section>
+      <footer>Your little corner of style, saved on this device.</footer>
+    </main>
+
+    <dialog id="itemDialog" aria-labelledby="itemDialogTitle">
+      <div class="dialog-head"><h2 id="itemDialogTitle">Add to your edit</h2><button class="close-button" type="button" data-close="itemDialog" aria-label="Close">×</button></div>
+      <form class="dialog-content" id="itemForm">
+        <div class="form-grid">
+          <div class="field full"><label for="itemName">Item name *</label><input id="itemName" name="name" required maxlength="80" placeholder="The perfect vintage jacket"></div>
+          <div class="field"><label for="itemCategory">Category</label><select id="itemCategory" name="category"><option>Clothing</option><option>Shoes</option><option>Bags</option><option>Accessories</option><option>Beauty</option><option>Home</option><option>Other</option></select></div>
+          <div class="field"><label for="itemPrice">Price</label><input id="itemPrice" name="price" type="number" min="0" step="0.01" placeholder="0.00"></div>
+          <div class="field full"><label for="itemImage">Image URL</label><input id="itemImage" name="image" type="url" placeholder="https://…"></div>
+          <div class="field full"><label for="itemLink">Where to find it</label><input id="itemLink" name="link" type="url" placeholder="https://…"></div>
+          <div class="field full"><label for="itemNotes">Why it's on your list</label><textarea id="itemNotes" name="notes" maxlength="240" placeholder="A detail, a reason, or just a feeling…"></textarea></div>
+          <div class="field"><label for="itemPriority">How much do you want it?</label><select id="itemPriority" name="priority"><option value="1">A little</option><option value="2">Quite a bit</option><option value="3" selected>Really, really</option></select></div>
+        </div>
+        <div class="form-actions"><button class="button" type="button" data-close="itemDialog">Cancel</button><button class="button primary" type="submit">Save item</button></div>
+      </form>
+    </dialog>
+
+    <dialog id="settingsDialog" aria-labelledby="settingsTitle">
+      <div class="dialog-head"><h2 id="settingsTitle">Make it yours</h2><button class="close-button" type="button" data-close="settingsDialog" aria-label="Close">×</button></div>
+      <div class="dialog-content">
+        <div class="settings-group">
+          <h3 class="settings-title">Your words</h3>
+          <div class="settings-row">
+            <div class="field"><label for="settingTitle">Website name</label><input id="settingTitle" maxlength="36"></div>
+            <div class="field"><label for="settingTagline">Tagline</label><input id="settingTagline" maxlength="90"></div>
+          </div>
+        </div>
+        <div class="settings-group">
+          <h3 class="settings-title">Your look</h3>
+          <div class="settings-row">
+            <div class="field color-field"><label for="settingPage">Page color</label><input id="settingPage" type="color"></div>
+            <div class="field color-field"><label for="settingSurface">Card color</label><input id="settingSurface" type="color"></div>
+            <div class="field color-field"><label for="settingInk">Text color</label><input id="settingInk" type="color"></div>
+            <div class="field color-field"><label for="settingAccent">Accent color</label><input id="settingAccent" type="color"></div>
+            <div class="field"><label for="settingFont">Type style</label><select id="settingFont"><option value="sans">Clean sans</option><option value="serif">Classic serif</option><option value="mono">Modern mono</option></select></div>
+            <div class="field"><label for="settingCorners">Card corners</label><select id="settingCorners"><option value="soft">Soft</option><option value="round">Extra round</option><option value="sharp">Square</option></select></div>
+            <div class="field full"><label for="settingBackground">Background image URL (optional)</label><input id="settingBackground" type="url" placeholder="https://…"></div>
+          </div>
+          <p class="settings-note">Use a direct image URL. Your colors and style are saved automatically on this device.</p>
+        </div>
+        <div class="settings-group">
+          <h3 class="settings-title">Your wishlist</h3>
+          <div class="settings-row">
+            <div class="field"><label for="settingCurrency">Currency symbol</label><input id="settingCurrency" maxlength="4" placeholder="$"></div>
+            <div class="field"><label for="settingLayout">Card layout</label><select id="settingLayout"><option value="roomy">Roomy</option><option value="compact">Compact</option></select></div>
+          </div>
+          <label class="toggle-row"><span>Show item prices</span><input id="settingShowPrices" type="checkbox" checked></label>
+          <label class="toggle-row"><span>Show priority stars</span><input id="settingShowPriority" type="checkbox" checked></label>
+        </div>
+        <div class="form-actions"><button class="button" id="resetSettings" type="button">Reset style</button><button class="button primary" data-close="settingsDialog" type="button">Done</button></div>
+      </div>
+    </dialog>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script>
+      (() => {
+        const defaults = {
+          title: "My Edit", tagline: "A little space for the things I love.",
+          page: "#f6f1eb", surface: "#fffdf9", ink: "#292521", accent: "#bd745f",
+          font: "sans", corners: "soft", background: "", currency: "$",
+          layout: "roomy", showPrices: true, showPriority: true
+        };
+        const storeKey = "fashion-wishlist-v1";
+        const readStore = () => {
+          try {
+            const parsed = JSON.parse(localStorage.getItem(storeKey) || "{}");
+            return { settings: { ...defaults, ...(parsed.settings || {}) }, months: parsed.months || {} };
+          } catch {
+            return { settings: { ...defaults }, months: {} };
+          }
+        };
+        let state = readStore();
+        const now = new Date();
+        let currentMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+        let newestFirst = true;
+        const $ = (id) => document.getElementById(id);
+        const escapeHTML = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({
+          "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+        })[char]);
+        const safeURL = (value) => {
+          try {
+            const url = new URL(value);
+            return ["http:", "https:"].includes(url.protocol) ? url.href : "";
+          } catch { return ""; }
+        };
+        const items = () => state.months[currentMonth] || [];
+        const persist = () => localStorage.setItem(storeKey, JSON.stringify(state));
+        const flash = (message) => {
+          $("toast").textContent = message;
+          $("toast").classList.add("visible");
+          window.setTimeout(() => $("toast").classList.remove("visible"), 2200);
+        };
+        const monthName = (month) => {
+          const [year, monthNumber] = month.split("-").map(Number);
+          return new Intl.DateTimeFormat(undefined, { month: "long", year: "numeric" }).format(new Date(year, monthNumber - 1, 1));
+        };
+        const applySettings = () => {
+          const s = state.settings;
+          document.documentElement.style.setProperty("--page", s.page);
+          document.documentElement.style.setProperty("--surface", s.surface);
+          document.documentElement.style.setProperty("--ink", s.ink);
+          document.documentElement.style.setProperty("--accent", s.accent);
+          document.documentElement.style.setProperty("--radius", s.corners === "sharp" ? "4px" : s.corners === "round" ? "30px" : "18px");
+          document.documentElement.style.setProperty("--font", s.font === "serif" ? "Georgia, serif" : s.font === "mono" ? "ui-monospace, monospace" : '"Trebuchet MS", sans-serif');
+          const bg = safeURL(s.background);
+          document.documentElement.style.setProperty("--background-image", bg ? `url("${bg.replace(/["\\]/g, "")}")` : "none");
+          $("pageTitle").textContent = s.title;
+          $("brandName").textContent = s.title.toUpperCase();
+          $("tagline").textContent = s.tagline;
+          document.title = `${s.title} — Fashion wishlist`;
+          renderItems();
+        };
+        const renderItems = () => {
+          const wishlist = $("wishlist");
+          const currentItems = [...items()];
+          if (newestFirst) currentItems.reverse();
+          wishlist.classList.toggle("compact", state.settings.layout === "compact");
+          $("monthLabel").textContent = monthName(currentMonth);
+          $("itemCount").textContent = items().length;
+          const total = items().reduce((sum, item) => sum + (Number(item.price) || 0), 0);
+          $("totalPrice").textContent = `${state.settings.currency || "$"}${total.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`;
+          if (!currentItems.length) {
+            wishlist.innerHTML = `<div class="empty"><div class="empty-icon" aria-hidden="true">♡</div><h3>Your next favorite starts here</h3><p>Add something you've been dreaming about for ${escapeHTML(monthName(currentMonth))}.</p><button class="button primary" type="button" data-add>＋ Add your first item</button></div>`;
+            return;
+          }
+          wishlist.innerHTML = currentItems.map((item) => {
+            const image = safeURL(item.image);
+            const link = safeURL(item.link);
+            const stars = "★".repeat(Math.max(1, Math.min(3, Number(item.priority) || 1)));
+            return `<article class="card">
+              <div class="card-image">${image ? `<img src="${escapeHTML(image)}" alt="${escapeHTML(item.name)}" loading="lazy" onerror="this.remove()">` : `<span class="image-placeholder" aria-hidden="true">✦</span>`}</div>
+              <div class="card-body">
+                <div class="card-topline"><span class="category">${escapeHTML(item.category || "Other")}</span>${state.settings.showPriority ? `<span class="priority" aria-label="${Number(item.priority) || 1} out of 3 priority stars">${stars}</span>` : ""}</div>
+                <h3>${escapeHTML(item.name)}</h3>
+                <p class="card-notes">${escapeHTML(item.notes || "")}</p>
+                <div class="card-bottom">${state.settings.showPrices && Number(item.price) > 0 ? `<span class="price">${escapeHTML(state.settings.currency || "$")}${Number(item.price).toLocaleString(undefined, { maximumFractionDigits: 2 })}</span>` : "<span></span>"}<span>${link ? `<a class="card-link" href="${escapeHTML(link)}" target="_blank" rel="noopener noreferrer">Find it ↗</a>` : ""}<button class="remove-item" type="button" data-remove="${escapeHTML(item.id)}" aria-label="Remove ${escapeHTML(item.name)}">Remove</button></span></div>
+              </div>
+            </article>`;
+          }).join("");
+        };
+        const setSetting = (key, value) => {
+          state.settings[key] = value;
+          persist();
+          applySettings();
+        };
+        const openSettings = () => {
+          const s = state.settings;
+          $("settingTitle").value = s.title;
+          $("settingTagline").value = s.tagline;
+          $("settingPage").value = s.page;
+          $("settingSurface").value = s.surface;
+          $("settingInk").value = s.ink;
+          $("settingAccent").value = s.accent;
+          $("settingFont").value = s.font;
+          $("settingCorners").value = s.corners;
+          $("settingBackground").value = s.background;
+          $("settingCurrency").value = s.currency;
+          $("settingLayout").value = s.layout;
+          $("settingShowPrices").checked = s.showPrices;
+          $("settingShowPriority").checked = s.showPriority;
+          $("settingsDialog").showModal();
+        };
+        $("monthPicker").value = currentMonth;
+        $("monthPicker").addEventListener("change", (event) => {
+          currentMonth = event.target.value || currentMonth;
+          renderItems();
+        });
+        $("addButton").addEventListener("click", () => $("itemDialog").showModal());
+        $("customizeButton").addEventListener("click", openSettings);
+        document.querySelectorAll("[data-close]").forEach((button) => button.addEventListener("click", () => $(button.dataset.close).close()));
+        $("itemForm").addEventListener("submit", (event) => {
+          event.preventDefault();
+          const data = new FormData(event.currentTarget);
+          const name = String(data.get("name") || "").trim();
+          if (!name) return;
+          const entry = {
+            id: crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`,
+            name, category: data.get("category"), price: data.get("price"),
+            image: safeURL(data.get("image")), link: safeURL(data.get("link")),
+            notes: String(data.get("notes") || "").trim(), priority: data.get("priority")
+          };
+          state.months[currentMonth] = [...items(), entry];
+          persist();
+          event.currentTarget.reset();
+          $("itemDialog").close();
+          renderItems();
+          flash("Added to your monthly edit.");
+        });
+        $("wishlist").addEventListener("click", (event) => {
+          if (event.target.closest("[data-add]")) $("itemDialog").showModal();
+          const remove = event.target.closest("[data-remove]");
+          if (remove) {
+            state.months[currentMonth] = items().filter((item) => item.id !== remove.dataset.remove);
+            persist();
+            renderItems();
+            flash("Item removed.");
+          }
+        });
+        $("sortButton").addEventListener("click", () => {
+          newestFirst = !newestFirst;
+          $("sortButton").textContent = newestFirst ? "Recently added ↓" : "Oldest first ↑";
+          renderItems();
+        });
+        $("settingTitle").addEventListener("input", (event) => setSetting("title", event.target.value.trim() || defaults.title));
+        $("settingTagline").addEventListener("input", (event) => setSetting("tagline", event.target.value));
+        [["settingPage", "page"], ["settingSurface", "surface"], ["settingInk", "ink"], ["settingAccent", "accent"],
+          ["settingFont", "font"], ["settingCorners", "corners"], ["settingLayout", "layout"]].forEach(([id, key]) => {
+          $(id).addEventListener("input", (event) => setSetting(key, event.target.value));
+        });
+        $("settingBackground").addEventListener("change", (event) => setSetting("background", safeURL(event.target.value)));
+        $("settingCurrency").addEventListener("input", (event) => setSetting("currency", event.target.value.slice(0, 4)));
+        $("settingShowPrices").addEventListener("change", (event) => setSetting("showPrices", event.target.checked));
+        $("settingShowPriority").addEventListener("change", (event) => setSetting("showPriority", event.target.checked));
+        $("resetSettings").addEventListener("click", () => {
+          state.settings = { ...defaults };
+          persist();
+          openSettings();
+          applySettings();
+          flash("Style reset.");
+        });
+        applySettings();
+      })();
+    </script>
+  </body>
+</html>
